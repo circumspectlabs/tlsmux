@@ -271,6 +271,11 @@ function cmd_check() {
 ### Skips entirely if context and templates have not changed.
 ###
 function cmd_reload() {
+    if [[ "${FORCE_RELOAD}" == "true" ]]; then
+        echo "forcing reload"
+        exit 1
+    fi
+
     if hashsums_are_same; then
         echo "reload: no changes detected, skipping"
         exit 0
@@ -341,6 +346,7 @@ Examples:
   $(basename "$0") server -g "daemon off;"
   $(basename "$0") check
   $(basename "$0") reload
+  $(basename "$0") reload --force
 EOF
     if [[ -n "$@" ]]; then
         exit 1
@@ -348,6 +354,7 @@ EOF
 }
 
 MODE=""
+FORCE_RELOAD="false"
 while [[ -n "${1:-}" ]]; do
     case "$1" in
         serve|server|nginx|check|reload)
@@ -356,6 +363,10 @@ while [[ -n "${1:-}" ]]; do
                 exit 1
             fi
             MODE="$1"
+            shift
+            ;;
+        -f|--force)
+            FORCE_RELOAD="true"
             shift
             ;;
         -h|--help|help)
