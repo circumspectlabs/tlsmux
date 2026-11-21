@@ -145,9 +145,9 @@ __apps = {
         'type': 'alpine',
         'rules': [
             {   # not everyone has adopted it yet
-                'match': r'^3[.]24$',
+                'match': r'^3[.]25$',
                 'action': 'drop',
-                'until': '2026-10-01',
+                'until': '2026-12-31',
             },
             {
                 'match': r'^3[.][0-9]+$',
