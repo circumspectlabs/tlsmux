@@ -48,9 +48,10 @@ ARG MODULE_LUA_UPSTREAM_VERSION=0.08
 ARG MODULE_RATELIMIT_VERSION=1.0.0
 ARG MODULE_REPLACE_FILTER_VERSION=0.01rc5
 ARG MODULE_ECHO_VERSION=0.66
+ARG MODULE_QUIC_PREREAD_VERSION=0.1.0
 
 RUN cd /tmp/module              && \
-    mkdir -p nginx vts more ndk lua lua-stream lua-upstream opentracing ratelimit replace-filter echo && \
+    mkdir -p nginx vts more ndk lua lua-stream lua-upstream opentracing ratelimit replace-filter echo quic-preread && \
     git clone --depth 1 --branch v${MODULE_VTS_VERSION} https://github.com/vozlt/nginx-module-vts vts && \
     git clone --depth 1 --branch v${MODULE_MORE_VERSION} https://github.com/openresty/headers-more-nginx-module more && \
     git clone --depth 1 --branch v${MODULE_NDK_VERSION} https://github.com/vision5/ngx_devel_kit ndk && \
@@ -59,7 +60,8 @@ RUN cd /tmp/module              && \
     git clone --depth 1 --branch v${MODULE_LUA_UPSTREAM_VERSION} https://github.com/openresty/lua-upstream-nginx-module lua-upstream && \
     git clone --depth 1 --branch v${MODULE_RATELIMIT_VERSION} https://github.com/weserv/rate-limit-nginx-module ratelimit && \
     git clone --depth 1 --branch v${MODULE_REPLACE_FILTER_VERSION} https://github.com/openresty/replace-filter-nginx-module replace-filter && \
-    git clone --depth 1 --branch v${MODULE_ECHO_VERSION} https://github.com/openresty/echo-nginx-module echo
+    git clone --depth 1 --branch v${MODULE_ECHO_VERSION} https://github.com/openresty/echo-nginx-module echo && \
+    git clone --depth 1 --branch v${MODULE_QUIC_PREREAD_VERSION} https://github.com/circumspectlabs/nginx-stream-quic-preread quic-preread
 
 # Lua libraries and dependencies
 ARG LUA_JIT_VERSION=2.1-20261117
@@ -173,7 +175,8 @@ RUN cd /tmp/nginx                 && \
         --add-dynamic-module=/tmp/module/lua-upstream \
         --add-dynamic-module=/tmp/module/ratelimit \
         --add-dynamic-module=/tmp/module/replace-filter \
-        --add-dynamic-module=/tmp/module/echo && \
+        --add-dynamic-module=/tmp/module/echo \
+        --add-dynamic-module=/tmp/module/quic-preread && \
         make -j$(nproc) modules
 
 # Composing and dropping debug symbols
