@@ -53,6 +53,10 @@ __apps = {
         'github': 'openresty/echo-nginx-module',
         'match': r'^(?!.*[rR][cC][0-9]*$)v?[0-9.]+[-]?.*$',
     },
+    'module_quic_preread': {
+        'type': 'github_tag',
+        'github': 'circumspectlabs/nginx-stream-quic-preread',
+    },
     'lua_jit': {
         'type': 'github_tag',
         'github': 'openresty/luajit2',
