@@ -148,13 +148,21 @@ function template_nginx_configs() {
         fi
     done
 
-    if [ "${STREAM_SNIPPETS_DIR}" != "/does/not/exist" ] && [ -d "${STREAM_SNIPPETS_DIR}" ] && [ "$(ls -1 "${STREAM_SNIPPETS_DIR}" | wc -l || true)" != "0" ]; then
-        cp -r "${STREAM_SNIPPETS_DIR}"/* "${target}/stream.d/"
-    fi
+    for stream_snippet in $(find ${STREAM_SNIPPETS_DIR} -type f | sed 's@^'${STREAM_SNIPPETS_DIR}'/@@g'); do
+        if [[ "$(file -b ${STREAM_SNIPPETS_DIR}/$stream_snippet)" == "ASCII text" ]] && [[ "$(head -1 ${STREAM_SNIPPETS_DIR}/$stream_snippet | grep -F "directive: gotemplate" | wc -l)" == "1" ]]; then
+            cat "${STREAM_SNIPPETS_DIR}/$stream_snippet" | gotemplate --no-razor -i "${context}" > "${target}/stream.d/$stream_snippet"
+        else
+            cp -f "${STREAM_SNIPPETS_DIR}/$stream_snippet" "${target}/stream.d/$stream_snippet"
+        fi
+    done
 
-    if [ "${HTTP_SNIPPETS_DIR}" != "/does/not/exist" ] && [ -d "${HTTP_SNIPPETS_DIR}" ] && [ "$(ls -1 "${HTTP_SNIPPETS_DIR}" | wc -l || true)" != "0" ]; then
-        cp -r "${HTTP_SNIPPETS_DIR}"/* "${target}/http.d/"
-    fi
+    for http_snippet in $(find ${HTTP_SNIPPETS_DIR} -type f | sed 's@^'${HTTP_SNIPPETS_DIR}'/@@g'); do
+        if [[ "$(file -b ${HTTP_SNIPPETS_DIR}/$http_snippet)" == "ASCII text" ]] && [[ "$(head -1 ${HTTP_SNIPPETS_DIR}/$http_snippet | grep -F "directive: gotemplate" | wc -l)" == "1" ]]; then
+            cat "${HTTP_SNIPPETS_DIR}/$http_snippet" | gotemplate --no-razor -i "${context}" > "${target}/http.d/$http_snippet"
+        else
+            cp -f "${HTTP_SNIPPETS_DIR}/$http_snippet" "${target}/http.d/$http_snippet"
+        fi
+    done
 }
 
 ###
