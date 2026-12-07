@@ -57,6 +57,10 @@ __apps = {
         'type': 'github_tag',
         'github': 'circumspectlabs/nginx-stream-quic-preread',
     },
+    'openresty': {
+        'type': 'github_tag',
+        'github': 'openresty/openresty',
+    },
     'lua_jit': {
         'type': 'github_tag',
         'github': 'openresty/luajit2',

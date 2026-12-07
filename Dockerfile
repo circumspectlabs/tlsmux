@@ -10,6 +10,7 @@ RUN apk add --no-cache             \
         file                       \
         libgcc                     \
         openssl                    \
+        patch                      \
         pcre                       \
         perl                       \
         perl-yaml                  \
@@ -49,9 +50,10 @@ ARG MODULE_RATELIMIT_VERSION=1.0.0
 ARG MODULE_REPLACE_FILTER_VERSION=0.01rc5
 ARG MODULE_ECHO_VERSION=0.66
 ARG MODULE_QUIC_PREREAD_VERSION=0.1.0
+ARG OPENRESTY_VERSION=1.31.9.1
 
 RUN cd /tmp/module              && \
-    mkdir -p nginx vts more ndk lua lua-stream lua-upstream opentracing ratelimit replace-filter echo quic-preread && \
+    mkdir -p nginx vts more ndk lua lua-stream lua-upstream opentracing ratelimit replace-filter echo quic-preread openresty && \
     git clone --depth 1 --branch v${MODULE_VTS_VERSION} https://github.com/vozlt/nginx-module-vts vts && \
     git clone --depth 1 --branch v${MODULE_MORE_VERSION} https://github.com/openresty/headers-more-nginx-module more && \
     git clone --depth 1 --branch v${MODULE_NDK_VERSION} https://github.com/vision5/ngx_devel_kit ndk && \
@@ -61,7 +63,8 @@ RUN cd /tmp/module              && \
     git clone --depth 1 --branch v${MODULE_RATELIMIT_VERSION} https://github.com/weserv/rate-limit-nginx-module ratelimit && \
     git clone --depth 1 --branch v${MODULE_REPLACE_FILTER_VERSION} https://github.com/openresty/replace-filter-nginx-module replace-filter && \
     git clone --depth 1 --branch v${MODULE_ECHO_VERSION} https://github.com/openresty/echo-nginx-module echo && \
-    git clone --depth 1 --branch v${MODULE_QUIC_PREREAD_VERSION} https://github.com/circumspectlabs/nginx-stream-quic-preread quic-preread
+    git clone --depth 1 --branch v${MODULE_QUIC_PREREAD_VERSION} https://github.com/circumspectlabs/nginx-stream-quic-preread quic-preread && \
+    git clone --depth 1 --branch v${OPENRESTY_VERSION} https://github.com/openresty/openresty openresty
 
 # Lua libraries and dependencies
 ARG LUA_JIT_VERSION=2.1-20261117
@@ -121,6 +124,17 @@ RUN cd /tmp/lua                   && \
 ARG LUAJIT_LIB=/usr/local/lib
 ARG LUAJIT_INC=/usr/local/include/luajit-2.1
 
+# Patching Nginx
+ARG PATCHES_FROM=1.31.9
+ARG PATCHES_LIST="quic_ssl_lua_yield resolver_hosts reuseport_close_unused_fds safe_resolver_ipv6_option stream_ssl_preread_no_skip upstream_pipelining upstream_ssl_session_cleanup upstream_timeout_fields"
+
+RUN set -euo pipefail             && \
+    cd /tmp/nginx                 && \
+    for item in ${PATCHES_LIST}; do  \
+        patch -p1 < /tmp/module/openresty/patches/nginx/${PATCHES_FROM}/nginx-${PATCHES_FROM}-${item}.patch; \
+    done
+
+# Building
 RUN cd /tmp/nginx                 && \
     ./auto/configure                 \
         --prefix=/etc/nginx          \
