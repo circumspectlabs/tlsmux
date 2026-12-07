@@ -126,7 +126,7 @@ ARG LUAJIT_INC=/usr/local/include/luajit-2.1
 
 # Patching Nginx
 ARG PATCHES_FROM=1.31.9
-ARG PATCHES_LIST="quic_ssl_lua_yield resolver_hosts reuseport_close_unused_fds safe_resolver_ipv6_option stream_ssl_preread_no_skip upstream_pipelining upstream_ssl_session_cleanup upstream_timeout_fields"
+ARG PATCHES_LIST="resolver_hosts reuseport_close_unused_fds safe_resolver_ipv6_option stream_ssl_preread_no_skip upstream_pipelining upstream_ssl_session_cleanup upstream_timeout_fields"
 
 RUN set -euo pipefail             && \
     cd /tmp/nginx                 && \
